@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 🎨 الأشكال التلاتة — كل لون مكتوب R G B علشان الشفافية تشتغل (bg-ink/80) */
+:root,
+[data-theme='light'] {
+  --ink: 244 244 246; /* خلفية الصفحة */
+  --ink-800: 255 255 255; /* الكروت */
+  --ink-700: 234 235 239; /* كروت أغمق شوية */
+  --ink-600: 214 216 222; /* خطوط وفواصل */
+  --paper: 27 28 33; /* الكلام */
+  --paper-200: 55 57 64;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --ink: 27 28 33;
+  --ink-800: 35 37 43;
+  --ink-700: 45 47 54;
+  --ink-600: 58 61 69;
+  --paper: 242 242 244;
+  --paper-200: 227 228 232;
+  color-scheme: dark;
+}
+[data-theme='blush'] {
+  --ink: 250 234 243;
+  --ink-800: 255 248 252;
+  --ink-700: 244 218 233;
+  --ink-600: 233 196 217;
+  --paper: 46 26 38;
+  --paper-200: 74 52 64;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    transition: background-color 0.5s ease, color 0.5s ease;
+    @apply bg-ink text-paper antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-ink font-sans text-paper;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+  }
+
+  ::selection {
+    @apply bg-brand-pink text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-pink ring-offset-2 ring-offset-ink;
+  }
+}
+
+@layer components {
+  .footer-link {
+    @apply text-paper/55 transition-colors duration-300 hover:text-brand-pink;
+  }
+}
+
+@layer utilities {
+  /* نقط زي خلفية كارت ميركادو — بتاخد لونها من currentColor */
+  .halftone {
+    background-image: radial-gradient(currentColor 1px, transparent 1.6px);
+    background-size: 14px 14px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* نص مفرّغ (outline) */
+  .text-outline {
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1.5px currentColor;
+  }
+}
+
+/* حبيبات خفيفة فوق الموقع كله بتدي إحساس الورق المطبوع */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* سلايدر الكمية في حاسبة الأسعار */
+.range {
+  @apply h-2 w-full cursor-pointer appearance-none rounded-full;
+  background: linear-gradient(
+    to left,
+    theme('colors.brand.pink.DEFAULT') var(--fill, 0%),
+    rgb(var(--ink-600)) var(--fill, 0%)
+  );
+}
+.range::-webkit-slider-thumb {
+  @apply h-6 w-6 appearance-none rounded-full border-4 border-ink bg-brand-pink shadow-lg transition-transform;
+}
+.range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+.range::-moz-range-thumb {
+  @apply h-5 w-5 rounded-full border-4 border-ink bg-brand-pink;
+}
+
+/* قفل الـ scroll (Preloader / منيو / Modal) */
+html.scroll-locked {
+  overflow: hidden;
+}
