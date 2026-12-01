@@ -80,7 +80,7 @@ async function renderFrames(frames, onFrame) {
     '-y', '-v', 'error',
     '-framerate', String(FPS),
     '-i', path.join(framesDir, 'f%04d.jpg'),
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '20',
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '24',
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     path.join(outDir, 'mercado-reel.mp4'),
   ]);
