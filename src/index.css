@@ -14,10 +14,10 @@
   color-scheme: light;
 }
 [data-theme='dark'] {
-  --ink: 27 28 33;
-  --ink-800: 35 37 43;
-  --ink-700: 45 47 54;
-  --ink-600: 58 61 69;
+  --ink: 14 15 18;
+  --ink-800: 22 23 28;
+  --ink-700: 32 34 40;
+  --ink-600: 48 50 58;
   --paper: 242 242 244;
   --paper-200: 227 228 232;
   color-scheme: dark;

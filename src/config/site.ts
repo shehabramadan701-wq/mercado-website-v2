@@ -11,7 +11,7 @@ export const site = {
   tagline: 'للدعاية والتسويق والطباعة',
   latinTagline: 'FOR ADVERTISING & MARKETING SERVICES',
   /** زرار اختيار الشكل (فاتح/غامق/وردي) — خليه false بعد ما العميل يختار */
-  showThemeSwitcher: true,
+  showThemeSwitcher: false,
 
   /** سطر صغير في الفوتر — امسحه (خليه '') لما تحط بيانات العميل الحقيقية */
   demoNote: 'نسخة عرض: الأعمال والأرقام والآراء تجريبية.',

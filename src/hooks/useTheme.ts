@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
+import { site } from '@/config/site';
 import { setTheme, themes, type Theme } from '@/features/ui/uiSlice';
 
-const STORAGE_KEY = 'mercado-theme';
+const STORAGE_KEY = 'mercado-theme-v3';
 
 /**
  * بيحط الشكل المختار على <html data-theme="...">.
@@ -13,6 +14,8 @@ export function useTheme() {
   const theme = useAppSelector((state) => state.ui.theme);
 
   useEffect(() => {
+    // من غير زرار الاختيار: الشكل ثابت على اللي في uiSlice
+    if (!site.showThemeSwitcher) return;
     const fromUrl = new URLSearchParams(window.location.search).get('theme');
     let saved: string | null = null;
     try {

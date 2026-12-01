@@ -35,6 +35,8 @@ const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mercado-reel-'));
 
   for (let i = 0; i < total; i++) {
     await page.evaluate((t) => window.seek(t), i / FPS);
+    // نستنى المتصفح يرسم الفريم (مهم مع الـ 3D)
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const file = path.join(framesDir, `f${String(i).padStart(4, '0')}.jpg`);
     await page.screenshot({ path: file, type: 'jpeg', quality: 92 });
     if (i % 60 === 0) console.log(`  ${i}/${total}`);
@@ -50,8 +52,8 @@ const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mercado-reel-'));
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
     path.join(outDir, 'mercado-reel.mp4'),
   ]);
-  // الغلاف = فريم اللوجو كامل (الثانية 4)
-  fs.copyFileSync(path.join(framesDir, `f${String(4 * FPS).padStart(4, '0')}.jpg`), path.join(outDir, 'mercado-reel-poster.jpg'));
+  // الغلاف = فريم اللوجو كامل (الثانية 3.3)
+  fs.copyFileSync(path.join(framesDir, `f${String(Math.round(3.3 * FPS)).padStart(4, '0')}.jpg`), path.join(outDir, 'mercado-reel-poster.jpg'));
   fs.rmSync(framesDir, { recursive: true, force: true });
   console.log('Done → public/video/mercado-reel.mp4');
 })();

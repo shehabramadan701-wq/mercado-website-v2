@@ -14,7 +14,7 @@ interface UiState {
 const initialState: UiState = {
   introDone: false,
   menuOpen: false,
-  theme: 'light',
+  theme: 'dark',
 };
 
 const uiSlice = createSlice({

@@ -1,218 +1,292 @@
 <!doctype html>
 <!--
-  🎬 شوريل ميركادو (15 ثانية) — موشن جرافيك معمول بـ HTML + GSAP.
-  الملف ده بيترسم فريم فريم ويتحوّل لفيديو MP4 بالسكريبت render.cjs.
-  تقدر تفتحه في المتصفح وتتفرج عليه شغال لوحده.
+  🎬 شوريل ميركادو v2 (20 ثانية) — موشن جرافيك 3D بـ HTML + GSAP.
+  بيتحوّل لفيديو MP4 فريم فريم بالسكريبت render.cjs.
+  تقدر تفتح الملف في المتصفح وتتفرج عليه شغال لوحده.
 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap" rel="stylesheet" />
 <style>
-  :root { --pink: #E2268F; --teal: #22B5AF; --ink: #1B1C21; --paper: #F2F2F4; --gray: #8B8E98; }
+  :root { --pink: #E2268F; --teal: #22B5AF; --ink: #0E0F12; --card: #1B1C21; --paper: #F4F4F6; }
   * { box-sizing: border-box; margin: 0; }
-  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--paper); }
-  body { font-family: 'IBM Plex Sans Arabic', sans-serif; }
-  .stage { position: relative; width: 1280px; height: 720px; overflow: hidden; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--ink); font-family: 'Readex Pro', sans-serif; }
+  .stage { position: relative; width: 1280px; height: 720px; overflow: hidden; perspective: 1600px; }
+  /* الطبقات مسطّحة: لو كانت 3D، الخلفية بتغطي أي حاجة بتلف لورا */
   .layer { position: absolute; inset: 0; }
-  .dots { background-image: radial-gradient(rgba(27,28,33,.09) 1.4px, transparent 1.8px); background-size: 22px 22px; }
-  .dots-light { background-image: radial-gradient(rgba(255,255,255,.14) 1.4px, transparent 1.8px); background-size: 22px 22px; }
-  .display { font-family: 'Alexandria', sans-serif; font-weight: 900; }
-  svg .draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .bg { background: radial-gradient(ellipse 50% 45% at 50% 45%, rgba(226,38,143,.16), transparent 70%), var(--ink); }
+  .bg::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.05) 1.3px, transparent 1.7px); background-size: 22px 22px; }
+  .abs { position: absolute; }
+  .p3d { transform-style: preserve-3d; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 18px; overflow: hidden; }
+  .back { transform: rotateY(180deg); }
+  .dots-w { background-image: radial-gradient(rgba(255,255,255,.18) 1.3px, transparent 1.7px); background-size: 20px 20px; }
+  .center { display: flex; align-items: center; justify-content: center; }
+  .ltr { direction: ltr; }
 
   /* 1) اللوجو */
-  #mark { position: absolute; left: 530px; top: 250px; width: 220px; height: 220px; }
-  #word { position: absolute; left: 490px; top: 322px; width: 470px; color: var(--ink); }
-  #tag { position: absolute; left: 492px; top: 410px; width: 600px; direction: ltr; text-align: left; white-space: nowrap;
-         color: var(--teal); font: 700 14px 'Alexandria'; letter-spacing: .16em; }
+  #coin-wrap { left: 576px; top: 196px; width: 128px; height: 128px; }
+  #letters { left: 402px; top: 372px; width: 476px; height: 74px; display: flex; justify-content: space-between; direction: ltr; perspective: 600px; }
+  .letter { height: 74px; color: var(--paper); transform-origin: 50% 100%; }
+  #tag { left: 0; right: 0; top: 470px; text-align: center; direction: ltr; color: var(--teal); font: 600 14px 'Readex Pro'; letter-spacing: .32em; }
 
-  /* 2) الكلمات على البينك */
-  #wipe-pink { position: absolute; left: 340px; top: 310px; width: 100px; height: 100px; border-radius: 50%; background: var(--pink); transform: scale(0); }
-  #words { background: var(--pink); opacity: 0; }
-  .word-mask { position: absolute; left: 0; right: 0; top: 205px; height: 300px; overflow: hidden; text-align: center; }
-  .word { position: absolute; left: 0; right: 0; top: 0; color: #fff; font-size: 200px; line-height: 300px; }
-  .bar { position: absolute; left: 540px; top: 520px; width: 200px; height: 14px; border-radius: 99px; background: var(--teal); }
-  .count { position: absolute; left: 60px; bottom: 48px; direction: ltr; color: rgba(255,255,255,.8); font: 700 22px 'Alexandria'; }
-  .brand-tag { position: absolute; right: 60px; bottom: 48px; color: rgba(255,255,255,.8); font: 700 18px 'Alexandria'; direction: ltr; letter-spacing: .2em; }
+  /* 2-3) لوح الكلمات */
+  #pink { background: var(--pink); transform-origin: 50% 50%; }
+  #board { left: 340px; top: 240px; width: 600px; height: 240px; perspective: 900px; }
+  .half { position: absolute; left: 0; right: 0; height: 120px; overflow: hidden; background: var(--card); }
+  .half.top { top: 0; border-radius: 24px 24px 0 0; transform-origin: 50% 100%; }
+  .half.bottom { top: 120px; border-radius: 0 0 24px 24px; transform-origin: 50% 0%; }
+  .half span { position: absolute; left: 0; right: 0; height: 240px; line-height: 240px; text-align: center; color: #fff; font: 700 150px 'Readex Pro'; }
+  .half.top span { top: 0; }
+  .half.bottom span { top: -120px; }
+  #board-line { left: 0; right: 0; top: 119px; height: 2px; background: rgba(0,0,0,.55); z-index: 50; }
+  #board-shadow { left: 30px; right: 30px; top: 30px; bottom: -20px; border-radius: 30px; box-shadow: 0 50px 90px -20px rgba(0,0,0,.5); }
+  #pink-caption { left: 0; right: 0; top: 160px; text-align: center; direction: ltr; color: rgba(255,255,255,.85); font: 600 15px 'Readex Pro'; letter-spacing: .4em; }
+  #count { left: 60px; bottom: 50px; direction: ltr; color: rgba(255,255,255,.8); font: 600 20px 'Readex Pro'; }
 
-  /* 3) الموك أب على التيل */
-  #wipe-teal { background: var(--teal); }
-  #mock-title { position: absolute; top: 70px; left: 0; right: 0; text-align: center; color: #fff; font-size: 58px; }
-  .mock { position: absolute; }
-  .caption { position: absolute; left: 0; right: 0; bottom: -58px; text-align: center; color: #fff; font: 700 26px 'Alexandria'; }
-  #billboard { left: 80px; top: 250px; width: 390px; }
-  #billboard .face { height: 220px; border: 10px solid var(--ink); border-radius: 10px; background: var(--pink); display: flex; flex-direction: column; justify-content: center; padding: 0 34px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.4); }
-  #billboard .face b { color: #fff; font: 900 46px 'Alexandria'; white-space: nowrap; }
-  #billboard .face i { display: block; margin-top: 12px; width: 120px; height: 10px; border-radius: 9px; background: #fff; }
-  #billboard .legs { display: flex; justify-content: space-around; padding: 0 90px; }
-  #billboard .legs span { width: 14px; height: 70px; background: var(--ink); }
-  #phone { left: 555px; top: 200px; width: 175px; height: 360px; border-radius: 32px; background: #111; padding: 9px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.45); }
-  #phone .screen { width: 100%; height: 100%; border-radius: 24px; background: #fff; overflow: hidden; }
-  #phone .top { display: flex; gap: 8px; align-items: center; padding: 26px 12px 10px; }
-  #phone .top span:first-child { width: 26px; height: 26px; border-radius: 50%; background: var(--pink); }
-  #phone .top span:last-child { width: 70px; height: 8px; border-radius: 8px; background: #ddd; }
-  #phone .post { height: 157px; background: linear-gradient(135deg, var(--pink), var(--teal)); display: grid; place-items: center; text-align: center; padding: 0 12px; color: #fff; font: 900 21px/1.3 'Alexandria'; }
-  #phone .likes { display: flex; align-items: center; gap: 8px; padding: 12px; direction: ltr; font: 800 20px 'Alexandria'; color: var(--ink); }
-  #phone .likes svg { width: 24px; height: 24px; fill: var(--pink); }
-  #phone .lines span { display: block; height: 8px; margin: 8px 12px; border-radius: 8px; background: #e6e6e6; }
-  #card { left: 815px; top: 290px; width: 360px; height: 205px; border-radius: 16px; background: var(--paper); padding: 26px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.4); }
-  #card .row { display: flex; align-items: center; gap: 14px; direction: ltr; }
-  #card .info { position: absolute; left: 26px; right: 26px; bottom: 24px; display: flex; justify-content: space-between; direction: ltr; font: 700 15px 'Alexandria'; color: var(--ink); }
+  /* 4) المطبوعات */
+  #s4-title { left: 0; right: 0; top: 70px; text-align: center; color: var(--paper); font: 300 46px 'Readex Pro'; }
+  #s4-title b { color: var(--pink); font-weight: 600; }
+  .item { position: absolute; transform-style: preserve-3d; }
+  .svc { color: #fff; padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .svc b { font: 600 26px 'Readex Pro'; }
+  .svc small { font: 400 13px 'Readex Pro'; opacity: .85; margin-top: 4px; }
 
-  /* 4) الختام */
-  #wipe-dark { background: var(--ink); }
-  #end-mark { position: absolute; left: 585px; top: 110px; width: 110px; height: 110px; }
-  .end-line { position: absolute; left: 0; right: 0; text-align: center; color: #fff; font-size: 92px; line-height: 130px; overflow: hidden; height: 130px; }
-  .end-line span { display: inline-block; }
-  #end-contact { position: absolute; left: 0; right: 0; top: 560px; text-align: center; direction: ltr; color: var(--teal); font: 800 30px 'Alexandria'; letter-spacing: .02em; }
-  #wipe-light { background: var(--paper); }
+  /* 5) البروشور */
+  .panel { position: absolute; top: 190px; width: 230px; height: 330px; transform-style: preserve-3d; }
+  .paperback { background: #E9E9EE; }
+  .paperback::after { content: 'MERCADO'; position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; direction: ltr; font: 600 12px 'Readex Pro'; letter-spacing: .3em; color: rgba(0,0,0,.25); }
+
+  /* 6) الكارت */
+  #card { left: 430px; top: 240px; width: 420px; height: 240px; transform-style: preserve-3d; }
 </style>
 </head>
 <body>
 <div class="stage">
-  <div class="layer dots"></div>
+  <div class="layer bg"></div>
 
-  <!-- 1) اللوجو -->
-  <div id="logo-scene" class="layer">
-    <svg id="mark" viewBox="0 0 100 100">
-      <circle class="c" cx="50" cy="50" r="50" fill="#E2268F" />
-      <path class="m draw" pathLength="1" d="M30 70 V44 Q30 32 41 32 Q47 32 50 39 Q53 32 59 32 Q70 32 70 44 V70" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
-      <circle class="d" cx="50" cy="61" r="5.5" fill="#fff" />
-    </svg>
-    <svg id="word" viewBox="0 0 274 42">
-      <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-        <path class="draw" pathLength="1" d="M4 37 V14 Q4 5 13 5 Q17.5 5 20 10 Q22.5 5 27 5 Q36 5 36 14 V37" />
-        <path class="draw" pathLength="1" d="M74 5 H55 Q48 5 48 12 V30 Q48 37 55 37 H74 M48 21 H70" />
-        <path class="draw" pathLength="1" d="M84 37 V12 Q84 5 91 5 H104 Q112 5 112 13 Q112 21 104 21 H84 M101 21 L112 37" />
-        <path class="draw" pathLength="1" d="M150 5 H129 Q122 5 122 12 V30 Q122 37 129 37 H150" />
-        <path class="draw" pathLength="1" d="M158 37 L170.5 8.5 Q173 3 175.5 8.5 L188 37" />
-        <path class="draw" pathLength="1" d="M198 5 V37 H218 Q228 37 228 27 V15 Q228 5 218 5 Z" />
-        <path class="draw" pathLength="1" d="M248 5 H260 Q270 5 270 15 V27 Q270 37 260 37 H248 Q238 37 238 27 V15 Q238 5 248 5 Z" />
-      </g>
-      <circle class="wd" cx="20" cy="29" r="3" fill="currentColor" />
-    </svg>
-    <div id="tag">FOR ADVERTISING &amp; MARKETING SERVICES</div>
-    <div id="wipe-pink"></div>
+  <!-- 1) العملة + MERCADO -->
+  <div id="s1" class="layer">
+    <div id="coin-wrap" class="abs p3d">
+      <svg id="coin" viewBox="0 0 100 100" width="128" height="128" style="filter: drop-shadow(0 25px 40px rgba(226,38,143,.45))">
+        <defs><clipPath id="cc"><circle cx="50" cy="50" r="50"/></clipPath></defs>
+        <circle cx="50" cy="50" r="50" fill="#E2268F"/>
+        <g clip-path="url(#cc)"><rect id="sheen" x="-40" y="-20" width="20" height="140" fill="#fff" opacity=".3" transform="rotate(25 50 50)"/></g>
+        <path id="m" pathLength="1" d="M30 70 V44 Q30 32 41 32 Q47 32 50 39 Q53 32 59 32 Q70 32 70 44 V70" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1 1;stroke-dashoffset:1"/>
+        <circle id="dot" cx="50" cy="61" r="5.5" fill="#fff"/>
+      </svg>
+    </div>
+    <div id="letters" class="abs">
+      <svg class="letter" viewBox="0 0 40 42" width="70"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 37 V14 Q4 5 13 5 Q17.5 5 20 10 Q22.5 5 27 5 Q36 5 36 14 V37"/></g><circle cx="20" cy="29" r="3" fill="currentColor"/></svg>
+      <svg class="letter" viewBox="44 0 34 42" width="60"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M74 5 H55 Q48 5 48 12 V30 Q48 37 55 37 H74 M48 21 H70"/></g></svg>
+      <svg class="letter" viewBox="80 0 36 42" width="63"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M84 37 V12 Q84 5 91 5 H104 Q112 5 112 13 Q112 21 104 21 H84 M101 21 L112 37"/></g></svg>
+      <svg class="letter" viewBox="118 0 34 42" width="60"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M150 5 H129 Q122 5 122 12 V30 Q122 37 129 37 H150"/></g></svg>
+      <svg class="letter" viewBox="154 0 38 42" width="67"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M158 37 L170.5 8.5 Q173 3 175.5 8.5 L188 37"/></g></svg>
+      <svg class="letter" viewBox="194 0 38 42" width="67"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M198 5 V37 H218 Q228 37 228 27 V15 Q228 5 218 5 Z"/></g></svg>
+      <svg class="letter" viewBox="234 0 40 42" width="70"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M248 5 H260 Q270 5 270 15 V27 Q270 37 260 37 H248 Q238 37 238 27 V15 Q238 5 248 5 Z"/></g></svg>
+    </div>
+    <div id="tag" class="abs">FOR ADVERTISING &amp; MARKETING SERVICES</div>
   </div>
 
-  <!-- 2) كلمات -->
-  <div id="words" class="layer dots-light">
-    <div class="word-mask">
-      <div class="word display">إعلان</div>
-      <div class="word display">تسويق</div>
-      <div class="word display">طباعة</div>
-      <div class="word display">هوية</div>
-    </div>
-    <div class="bar"></div>
-    <div class="count" id="count">01 / 04</div>
-    <div class="brand-tag">MERCADO</div>
-  </div>
+  <!-- 4) المطبوعات (تحت البينك) -->
+  <div id="s4" class="layer bg">
+    <div id="s4-title" class="abs">من الفكرة… <b>للتنفيذ</b></div>
 
-  <!-- 3) موك أب -->
-  <div id="wipe-teal" class="layer dots-light">
-    <div id="mock-title" class="display">من الفكرة… للتنفيذ</div>
-    <div id="billboard" class="mock">
-      <div class="face"><b>حملتك هنا</b><i></i></div>
-      <div class="legs"><span></span><span></span></div>
-      <div class="caption" style="bottom:-40px">حملات</div>
-    </div>
-    <div id="phone" class="mock">
-      <div class="screen">
-        <div class="top"><span></span><span></span></div>
-        <div class="post">عرض الصيف</div>
-        <div class="likes"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.7 1.1 5.2 3 1.5-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg><span id="likes">0</span></div>
-        <div class="lines"><span style="width:80%"></span><span style="width:55%"></span></div>
+    <div class="item" id="it-card" style="left:170px;top:200px;width:270px;height:156px">
+      <div class="face" style="background:var(--paper);padding:20px;border-radius:14px">
+        <div style="display:flex;align-items:center;gap:10px;direction:ltr">
+          <svg viewBox="0 0 100 100" width="40"><circle cx="50" cy="50" r="50" fill="#E2268F"/><path d="M30 70 V44 Q30 32 41 32 Q47 32 50 39 Q53 32 59 32 Q70 32 70 44 V70" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="61" r="5.5" fill="#fff"/></svg>
+          <span style="font:600 17px 'Readex Pro';letter-spacing:.22em;color:#1B1C21">MERCADO</span>
+        </div>
+        <div style="position:absolute;left:20px;right:20px;bottom:18px;display:flex;justify-content:space-between;direction:ltr;font:500 12px 'Readex Pro';color:#555">
+          <span>0100 151 8887</span><span>mercadoegypt.net</span>
+        </div>
       </div>
-      <div class="caption">سوشيال</div>
+      <div class="face back svc" style="background:var(--teal);border-radius:14px"><b>هوية بصرية</b><small>لوجو · ألوان · دليل</small></div>
     </div>
-    <div id="card" class="mock">
-      <div class="row">
-        <svg viewBox="0 0 100 100" width="64" height="64"><circle cx="50" cy="50" r="50" fill="#E2268F"/><path d="M30 70 V44 Q30 32 41 32 Q47 32 50 39 Q53 32 59 32 Q70 32 70 44 V70" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="61" r="5.5" fill="#fff"/></svg>
-        <svg viewBox="0 0 274 42" width="190" style="color:#1B1C21"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 37 V14 Q4 5 13 5 Q17.5 5 20 10 Q22.5 5 27 5 Q36 5 36 14 V37"/><path d="M74 5 H55 Q48 5 48 12 V30 Q48 37 55 37 H74 M48 21 H70"/><path d="M84 37 V12 Q84 5 91 5 H104 Q112 5 112 13 Q112 21 104 21 H84 M101 21 L112 37"/><path d="M150 5 H129 Q122 5 122 12 V30 Q122 37 129 37 H150"/><path d="M158 37 L170.5 8.5 Q173 3 175.5 8.5 L188 37"/><path d="M198 5 V37 H218 Q228 37 228 27 V15 Q228 5 218 5 Z"/><path d="M248 5 H260 Q270 5 270 15 V27 Q270 37 260 37 H248 Q238 37 238 27 V15 Q238 5 248 5 Z"/></g><circle cx="20" cy="29" r="3" fill="currentColor"/></svg>
+
+    <div class="item" id="it-poster" style="left:470px;top:190px;width:240px;height:330px">
+      <div class="face" style="background:var(--paper)">
+        <div class="abs" style="left:-50px;top:-50px;width:220px;height:220px;border-radius:50%;background:var(--pink)"></div>
+        <div class="abs" style="right:28px;top:96px;width:92px;height:92px;border-radius:50%;background:var(--teal);mix-blend-mode:multiply"></div>
+        <div class="abs" style="left:22px;right:22px;bottom:22px;color:#1B1C21">
+          <div style="display:inline-block;background:#1B1C21;color:#fff;font:600 12px 'Readex Pro';padding:4px 12px;border-radius:99px">عرض محدود</div>
+          <div style="font:700 58px/1.05 'Readex Pro';margin-top:8px">خصم<br><span class="ltr" style="color:var(--pink);display:inline-block">50%</span></div>
+        </div>
       </div>
-      <div class="info"><span>0100 151 8887</span><span style="color:#E2268F">mercadoegypt.net</span></div>
-      <div class="caption" style="bottom:-70px">طباعة</div>
+      <div class="face back svc" style="background:var(--pink)"><b>حملات إعلانية</b><small>من الفكرة للتنفيذ</small></div>
+    </div>
+
+    <div class="item" id="it-phone" style="left:745px;top:165px;width:160px;height:320px">
+      <div class="face" style="background:#000;padding:7px;border-radius:30px">
+        <div style="width:100%;height:100%;background:#fff;border-radius:24px;overflow:hidden">
+          <div style="height:44px"></div>
+          <div class="center" style="height:146px;background:linear-gradient(135deg,#E2268F,#22B5AF);color:#fff;font:700 22px/1.2 'Readex Pro';text-align:center">عرض<br>الصيف</div>
+          <div style="padding:12px;direction:ltr;font:700 16px 'Readex Pro';color:#1B1C21"><span style="color:var(--pink)">&#9829;</span> <span id="likes">0</span></div>
+          <div style="margin:0 12px;height:7px;width:70%;background:#e7e7ea;border-radius:9px"></div>
+        </div>
+      </div>
+      <div class="face back svc" style="background:var(--pink);border-radius:30px"><b>سوشيال ميديا</b><small>محتوى وإعلانات</small></div>
+    </div>
+
+    <div class="item" id="it-box" style="left:935px;top:300px;width:190px;height:200px">
+      <div class="face" style="background:var(--pink);border-radius:14px;padding:18px">
+        <div class="abs" style="left:0;right:0;top:0;height:18px;background:rgba(0,0,0,.15)"></div>
+        <div style="margin-top:22px;direction:ltr;font:600 13px 'Readex Pro';letter-spacing:.25em;color:#fff">MERCADO</div>
+        <div class="abs" style="left:18px;right:18px;bottom:18px;height:34px;background:#1B1C21;border-radius:8px"></div>
+      </div>
+      <div class="face back svc" style="background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:14px"><b>تغليف وعلب</b><small>شنط · علب · ستيكرز</small></div>
     </div>
   </div>
 
-  <!-- 4) الختام -->
-  <div id="wipe-dark" class="layer dots-light">
-    <svg id="end-mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E2268F"/><path d="M30 70 V44 Q30 32 41 32 Q47 32 50 39 Q53 32 59 32 Q70 32 70 44 V70" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="61" r="5.5" fill="#fff"/></svg>
-    <div class="end-line display" style="top:250px"><span>خلّي براندك</span></div>
-    <div class="end-line display" style="top:375px"><span style="color:#E2268F">يتشاف</span></div>
-    <div id="end-contact">0100 151 8887 · mercadoegypt.net</div>
+  <!-- 2-3) البينك + لوح الكلمات -->
+  <div id="pink" class="layer">
+    <div class="layer dots-w"></div>
+    <div id="pink-caption" class="abs">MERCADO</div>
+    <div id="board" class="abs p3d">
+      <div id="board-shadow" class="abs"></div>
+      <div class="half top"><span>إعلان</span></div>
+      <div class="half bottom"><span>إعلان</span></div>
+      <div class="half top st" data-k="1"><span>تسويق</span></div>
+      <div class="half bottom fb" data-k="1"><span>تسويق</span></div>
+      <div class="half top ft" data-k="1"><span>إعلان</span></div>
+      <div class="half top st" data-k="2"><span>طباعة</span></div>
+      <div class="half bottom fb" data-k="2"><span>طباعة</span></div>
+      <div class="half top ft" data-k="2"><span>تسويق</span></div>
+      <div class="half top st" data-k="3"><span>هوية</span></div>
+      <div class="half bottom fb" data-k="3"><span>هوية</span></div>
+      <div class="half top ft" data-k="3"><span>طباعة</span></div>
+      <div id="board-line" class="abs"></div>
+    </div>
+    <div id="count" class="abs">01 / 04</div>
   </div>
 
-  <div id="wipe-light" class="layer dots"></div>
+  <!-- 5) البروشور -->
+  <div id="s5" class="layer bg">
+    <div class="panel" id="pn-left" style="left:295px;transform-origin:100% 50%">
+      <div class="face" style="border-radius:10px 0 0 10px;background:var(--pink)">
+        <div class="layer dots-w"></div>
+        <div class="abs" style="left:24px;right:24px;bottom:28px;color:#fff;font:600 24px/1.6 'Readex Pro'">دعاية<br>تسويق<br>طباعة</div>
+      </div>
+      <div class="face back paperback" style="border-radius:0 10px 10px 0"></div>
+    </div>
+    <div class="panel" id="pn-center" style="left:525px">
+      <div class="face" style="border-radius:0;background:var(--paper)">
+        <div class="abs" style="left:24px;right:24px;top:40px;color:#1B1C21;font:700 40px/1.3 'Readex Pro'">خلّي براندك<br><span style="color:var(--pink)">يتشاف.</span></div>
+        <div class="abs" style="left:24px;bottom:28px;direction:ltr;font:600 13px 'Readex Pro';letter-spacing:.25em;color:rgba(0,0,0,.45)">MERCADO</div>
+      </div>
+    </div>
+    <div class="panel" id="pn-right" style="left:755px;transform-origin:0% 50%">
+      <div class="face" style="border-radius:0 10px 10px 0;background:var(--teal)">
+        <div class="abs" style="left:24px;right:24px;top:40px;color:#fff;font:400 17px/2.1 'Readex Pro'">هوية بصرية<br>حملات إعلانية<br>سوشيال ميديا<br>مطبوعات وتغليف</div>
+      </div>
+      <div class="face back paperback" style="border-radius:10px 0 0 10px"></div>
+    </div>
+  </div>
+
+  <!-- 6) الكارت -->
+  <div id="s6" class="layer bg">
+    <div id="card" class="abs">
+      <div class="face center" style="background:var(--card);border:1px solid rgba(255,255,255,.1);flex-direction:column;gap:18px">
+        <svg viewBox="0 0 100 100" width="74"><circle cx="50" cy="50" r="50" fill="#E2268F"/><path d="M30 70 V44 Q30 32 41 32 Q47 32 50 39 Q53 32 59 32 Q70 32 70 44 V70" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="61" r="5.5" fill="#fff"/></svg>
+        <span style="direction:ltr;font:600 22px 'Readex Pro';letter-spacing:.35em;color:#F4F4F6">MERCADO</span>
+      </div>
+      <div class="face back center" style="background:var(--pink);flex-direction:column;gap:10px;color:#fff">
+        <div class="layer dots-w"></div>
+        <span style="font:400 16px 'Readex Pro';opacity:.85">كلّمنا</span>
+        <span class="ltr" style="font:700 40px 'Readex Pro'">0100 151 8887</span>
+        <span class="ltr" style="font:500 20px 'Readex Pro'">mercadoegypt.net</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="fade" class="layer bg"></div>
 </div>
 
 <script src="../../node_modules/gsap/dist/gsap.min.js"></script>
 <script>
-  // الحالة الأولى لكل حاجة (بالنسبة المئوية)
-  gsap.set('.word, .end-line span', { yPercent: 110 });
-  gsap.set('.bar', { scaleX: 0 });
-  gsap.set('.draw', { opacity: 0 }); // يخفي نقط أطراف الخطوط قبل ما تترسم
-  gsap.set('#wipe-teal', { xPercent: 100 });
-  gsap.set('#wipe-dark, #wipe-light', { yPercent: 100 });
+  const q = (s) => document.querySelector(s);
+  const qa = (s) => gsap.utils.toArray(s);
+
+  // الحالة الأولى
+  gsap.set(['#pink', '#s4', '#s5', '#s6', '#fade'], { autoAlpha: 0 });
+  gsap.set('#coin-wrap', { y: -520, rotationY: 0, transformPerspective: 900 });
+  gsap.set('#dot', { y: -60, opacity: 0 });
+  gsap.set('.letter', { rotationX: -100, opacity: 0, transformPerspective: 600 });
+  gsap.set('#tag', { opacity: 0, letterSpacing: '0.8em' });
+  gsap.set('.st, .ft, .fb', { autoAlpha: 0 });
+  gsap.set('.fb', { rotationX: 90 });
+  gsap.set('#board', { rotationX: -70, opacity: 0, transformPerspective: 1200 });
+  gsap.set('.item', { y: -760, rotationX: -220, rotationZ: (i) => [-30, 20, -15, 25][i], opacity: 1, transformPerspective: 1400 });
+  gsap.set('#s4-title', { opacity: 0, y: 30 });
+  gsap.set('#pn-left', { rotationY: -180 });
+  gsap.set('#pn-right', { rotationY: 180 });
+  gsap.set('#s5 .panel', { transformPerspective: 1800 });
+  gsap.set('#card', { rotationX: -100, y: 200, opacity: 0, transformPerspective: 1400 });
 
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
-  const likes = { value: 0 };
-  const count = document.getElementById('count');
+  const likes = { v: 0 };
 
-  // 1) اللوجو بيترسم
-  tl.from('#mark .c', { scale: 0, transformOrigin: '50% 50%', duration: 0.8, ease: 'back.out(1.7)' }, 0.3)
-    .to('#mark .m', { strokeDashoffset: 0, opacity: 1, duration: 0.9, ease: 'power2.inOut' }, 0.8)
-    .from('#mark .d', { y: -70, opacity: 0, duration: 0.7, ease: 'bounce.out' }, 1.5)
-    .to('#mark', { x: -250, scale: 0.62, duration: 0.9, ease: 'power3.inOut' }, 2.2)
-    .to('#word .draw', { strokeDashoffset: 0, opacity: 1, duration: 0.6, stagger: 0.09, ease: 'power2.out' }, 2.6)
-    .from('#word .wd', { scale: 0, transformOrigin: '50% 50%', duration: 0.4, ease: 'back.out(3)' }, 3.25)
-    .from('#tag', { opacity: 0, letterSpacing: '0.8em', duration: 0.9 }, 3.3);
+  // 1) العملة بتقع وهي بتلف
+  tl.to('#coin-wrap', { y: 0, rotationY: 1080, duration: 1.7, ease: 'power4.out' }, 0.2)
+    .to('#m', { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 1.5)
+    .to('#dot', { y: 0, opacity: 1, duration: 0.7, ease: 'bounce.out' }, 2.0)
+    .fromTo('#sheen', { x: -40 }, { x: 140, duration: 0.8, ease: 'power1.inOut', immediateRender: false }, 2.2)
+    .to('.letter', { rotationX: 0, opacity: 1, duration: 0.6, stagger: 0.07, ease: 'back.out(1.6)' }, 2.3)
+    .to('#tag', { opacity: 1, letterSpacing: '0.32em', duration: 0.8 }, 2.8);
 
-  // 2) الدايرة البينك بتفتح المشهد + الكلمات
-  tl.to('#wipe-pink', { scale: 24, duration: 0.9, ease: 'power3.in' }, 4.4)
-    .set('#words', { opacity: 1 }, 5.3);
-  const words = gsap.utils.toArray('.word');
-  words.forEach((word, i) => {
-    const start = 5.35 + i * 0.75;
-    tl.to(word, { yPercent: 0, duration: 0.45, ease: 'power4.out' }, start)
-      .fromTo('.bar', { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power3.out', immediateRender: false }, start + 0.1);
-    if (i < words.length - 1) {
-      tl.to(word, { yPercent: -110, duration: 0.35, ease: 'power3.in' }, start + 0.55);
-    }
+  // 2) شاشة بينك بتتقلب وتدخل
+  tl.to('#s1', { rotationY: 90, scale: 0.8, autoAlpha: 0, duration: 0.6, ease: 'power3.in', transformPerspective: 1400 }, 3.6)
+    .set('#pink', { autoAlpha: 1, rotationY: -90, transformPerspective: 1600 }, 4.15)
+    .to('#pink', { rotationY: 0, duration: 0.7, ease: 'power3.out' }, 4.15)
+    .to('#board', { rotationX: 0, opacity: 1, duration: 0.8, ease: 'back.out(1.4)' }, 4.6);
+
+  // 3) لوح المطار: 3 قلبات
+  [1, 2, 3].forEach((k, i) => {
+    const t = 5.9 + i * 1.05;
+    tl.set(`.st[data-k="${k}"]`, { autoAlpha: 1 }, t)
+      .set(`.ft[data-k="${k}"]`, { autoAlpha: 1, rotationX: 0 }, t)
+      .to(`.ft[data-k="${k}"]`, { rotationX: -90, duration: 0.24, ease: 'power2.in' }, t)
+      .set(`.ft[data-k="${k}"]`, { autoAlpha: 0 }, t + 0.24)
+      .set(`.fb[data-k="${k}"]`, { autoAlpha: 1 }, t + 0.24)
+      .to(`.fb[data-k="${k}"]`, { rotationX: 0, duration: 0.28, ease: 'bounce.out' }, t + 0.24);
   });
 
-  // 3) الموك أب
-  tl.to('#wipe-teal', { xPercent: 0, duration: 0.6, ease: 'power4.inOut' }, 8.45)
-    .from('#mock-title', { y: 40, opacity: 0, duration: 0.6 }, 8.9)
-    .from('#billboard', { y: 560, rotate: -8, duration: 0.9, ease: 'back.out(1.2)' }, 9.0)
-    .from('#phone', { y: 600, rotate: 6, duration: 0.9, ease: 'back.out(1.2)' }, 9.15)
-    .from('#card', { y: 560, rotate: 14, duration: 0.9, ease: 'back.out(1.2)' }, 9.3)
-    .to('#card', { rotate: 6, duration: 0.6 }, 10.1)
-    .to(likes, {
-      value: 12000,
-      duration: 1.6,
-      ease: 'power2.out',
-      onUpdate: () => {
-        const v = likes.value;
-        document.getElementById('likes').textContent = v >= 1000 ? (v / 1000).toFixed(1) + 'K' : Math.round(v);
-      },
-    }, 9.8);
+  // 4) البينك بيتقلب لفوق ويكشف المطبوعات
+  tl.set('#s4', { autoAlpha: 1 }, 9.0)
+    .to('#pink', { rotationX: 95, transformOrigin: '50% 0%', duration: 0.8, ease: 'power3.in' }, 9.0)
+    .set('#pink', { autoAlpha: 0 }, 9.8)
+    .to('#s4-title', { opacity: 1, y: 0, duration: 0.7 }, 9.6)
+    .to('.item', { y: 0, rotationX: 0, rotationZ: (i) => [-6, -2, 5, 4][i], duration: 1.1, stagger: 0.18, ease: 'power3.out' }, 9.5)
+    .to(likes, { v: 12000, duration: 1.4, ease: 'power2.out', onUpdate: () => { q('#likes').textContent = (likes.v / 1000).toFixed(1) + 'K'; } }, 10.4)
+    .to('.item', { rotationY: 180, duration: 0.8, stagger: 0.42, ease: 'power3.inOut' }, 11.7)
+    .to('.item', { y: 820, rotationX: 140, duration: 0.7, stagger: 0.07, ease: 'power3.in' }, 14.0)
+    .to('#s4-title', { opacity: 0, y: -20, duration: 0.4 }, 14.0);
 
-  // 4) الختام
-  tl.to('#wipe-dark', { yPercent: 0, duration: 0.6, ease: 'power4.inOut' }, 11.8)
-    .from('#end-mark', { scale: 0, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(2)' }, 12.3)
-    .to('.end-line span', { yPercent: 0, duration: 0.8, stagger: 0.15, ease: 'power4.out' }, 12.4)
-    .from('#end-contact', { y: 30, opacity: 0, duration: 0.6 }, 12.9)
-    // الرجوع لأول الفيديو (علشان يتكرر من غير قطع)
-    .to('#wipe-light', { yPercent: 0, duration: 0.6, ease: 'power4.inOut' }, 14.4)
-    .set({}, {}, 15);
+  // 5) بروشور بيتفتح
+  tl.set('#s5', { autoAlpha: 1 }, 14.6)
+    // من غير opacity: الشفافية بتبوّظ الـ 3D وتخلّي ضهر الورقة يبان
+    .from('#s5 .panel', { y: 90, scale: 0.92, duration: 0.55, stagger: 0 }, 14.6)
+    .to('#pn-left', { rotationY: 0, duration: 0.9, ease: 'power3.inOut' }, 15.1)
+    .to('#pn-right', { rotationY: 0, duration: 0.9, ease: 'power3.inOut' }, 15.45)
+    .to('#s5 .panel', { scale: 0.7, opacity: 0, rotationX: 30, duration: 0.6, ease: 'power3.in' }, 17.2)
+    .set('#s4', { autoAlpha: 0 }, 17.2);
+
+  // 6) الكارت بيتقلب ويوري التواصل
+  tl.set('#s6', { autoAlpha: 1 }, 17.6)
+    .to('#card', { rotationX: 0, y: 0, opacity: 1, duration: 0.8, ease: 'back.out(1.3)' }, 17.6)
+    .to('#card', { rotationY: 180, duration: 0.9, ease: 'power3.inOut' }, 18.5)
+    .to('#fade', { autoAlpha: 1, duration: 0.6, ease: 'power1.inOut' }, 19.4)
+    .set({}, {}, 20);
 
   // عدّاد الكلمات (01 / 04) محسوب من الوقت علطول
+  const count = q('#count');
   tl.eventCallback('onUpdate', () => {
-    const i = Math.min(3, Math.max(0, Math.floor((tl.time() - 5.35) / 0.75)));
-    count.textContent = `0${i + 1} / 04`;
+    const k = Math.min(4, Math.max(1, 1 + Math.floor((tl.time() - 5.9 + 0.24) / 1.05) + 1));
+    count.textContent = `0${tl.time() < 5.9 + 0.24 ? 1 : k} / 04`;
   });
 
   window.reelDuration = tl.duration();
