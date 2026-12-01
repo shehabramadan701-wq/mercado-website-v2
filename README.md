@@ -36,22 +36,20 @@ npm run preview    # تجربة نسخة الـ build
 
 ## أقسام الصفحة
 
-1. **Preloader** — لوجو ميركادو بيترسم (الدايرة ← M ← النقطة ← MERCADO) + عدّاد + ستارة
-2. **Hero** — عنوان بيطلع سطر سطر، كلمة بتتغير، ومطبوعات بهوية ميركادو
-3. **Ribbons** — شريطين (بينك وزبرجدي) بيجروا عكس بعض
-4. **Showreel** — فيديو موشن جرافيك 15 ثانية بيكبر وانت داخل عليه
-5. **About** — النص بيتلوّن كلمة كلمة مع الـ scroll + أرقام بتعد
-6. **Services** — فلتر (الكل / دعاية / طباعة) + كروت بكشاف نور مع الماوس
-7. **Work** — بورتفوليو بفلتر + Modal بيكبر من الكارت (shared layout animation)
-8. **Process** — السكشن بيثبت والخطوات بتتحرك بالعرض مع الـ scroll
-9. **Pricing** — حاسبة أسعار تفاعلية، وبتملا فورم التواصل لوحدها
-10. **Testimonials** — سلايدر أوتوماتيك
-11. **Clients** — شريط لوجوهات
-12. **FAQ** — أكورديون
-13. **Contact** — فورم بـ validation + رسالة نجاح متحركة
-14. **Footer** — MERCADO كبيرة بتترسم حرف حرف
+1. **Preloader** — لوجو ميركادو بيترسم + عدّاد + ستارة
+2. **Hero** — العنوان + خط بيترسم تحت «يتشاف صح» + الشوريل جوه كارت وحواليه شارات
+3. **العملاء** — شريط لوجوهات تحت الـ Hero
+4. **About** — النص بيتلوّن كلمة كلمة مع الـ scroll + أرقام بتعد
+5. **Services** — Bento: كارت كبير بينك + كروت صغيرة، والفلتر بيطفّي اللي مش من نفس النوع
+6. **Work** — شريط أعمال بيتسحب بالعرض (بالصباع أو بالأسهم) + Modal بيكبر من الكارت
+7. **Process** — خط زمني رأسي بيتملي وانت نازل
+8. **Pricing** — حاسبة أسعار تفاعلية بتملا فورم التواصل لوحدها
+9. **Testimonials** — كل الآراء ظاهرة في أعمدة
+10. **FAQ** — أكورديون
+11. **Contact** — فورم بـ validation + رسالة نجاح متحركة
+12. **Footer** — MERCADO كبيرة بتترسم حرف حرف
 
-وكمان: ناف بار بيستخبى وانت نازل، منيو موبايل، شريط تقدّم، وزرار واتساب.
+وكمان: زرار اختيار الشكل، ناف بار بيستخبى وانت نازل، منيو موبايل، شريط تقدّم، وزرار واتساب.
 الـ scroll طبيعي بتاع المتصفح (من غير مكتبات).
 
 ---
@@ -87,11 +85,11 @@ src/
 │
 ├── components/
 │   ├── ui/              # قطع بتتكرر: Button, Reveal, SplitText, Marquee, Counter ...
-│   └── layout/          # Navbar, Footer, Preloader, Cursor ...
+│   └── layout/          # Navbar, Footer, Preloader, ThemeSwitcher ...
 │
 ├── sections/            # كل سكشن في فولدر لوحده (hero, showreel, services ...)
 ├── pages/HomePage.tsx   # ترتيب السكاشن
-├── hooks/               # useScrollLock, useActiveSection ...
+├── hooks/               # useTheme, useScrollLock, useActiveSection ...
 ├── lib/                 # motion.ts (إعدادات الحركة), scroll.ts, utils.ts, icons.ts
 └── types/               # كل الـ Types في مكان واحد
 ```
@@ -116,7 +114,7 @@ RTK Query بيتكفّل بالـ loading والكاش، ولو الداتا ل�
 
 | Slice | بيشيل إيه | مين بيستخدمه |
 | --- | --- | --- |
-| `ui` | الـ Preloader خلص؟ المنيو مفتوح؟ | Hero, Navbar, scroll lock |
+| `ui` | الـ Preloader خلص؟ المنيو مفتوح؟ الشكل المختار (فاتح/غامق/وردي) | Hero, Navbar, ThemeSwitcher, scroll lock |
 | `services` | الفلتر المختار | Services |
 | `portfolio` | الفلتر + المشروع المفتوح | Work, ProjectModal |
 | `quote` | المنتج، الكمية، الإضافات | Pricing |
@@ -139,7 +137,6 @@ RTK Query بيتكفّل بالـ loading والكاش، ولو الداتا ل�
 | الخطوط | `index.html` (Google Fonts) + `tailwind.config.js` → `fontFamily` |
 | سرعة ونعومة الحركة | `src/lib/motion.ts` |
 | ترتيب السكاشن / شيل سكشن | `src/pages/HomePage.tsx` |
-| الـ Hero الأول ولا الفيديو الأول | `src/config/layout.ts` (الافتراضي الفيديو الأول — والقديمة من اللينك: `?layout=hero-first`) |
 | أيقونة جديدة | ضيفها في `src/lib/icons.ts` واستخدم اسمها في الداتا |
 | الفيديو | عدّل `scripts/reel/reel.html` وشغّل `node scripts/reel/render.cjs` |
 
