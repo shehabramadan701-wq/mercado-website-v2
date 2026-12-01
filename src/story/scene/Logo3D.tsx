@@ -167,16 +167,19 @@ export function Logo3D() {
 
   const materials = useMemo(
     () => ({
+      // البينك بتاع البراند بالظبط (#E2268F) — لمعة خفيفة من غير ما اللون يغمق
       pink: new THREE.MeshPhysicalMaterial({
         color: '#E2268F',
-        roughness: 0.28,
+        emissive: '#E2268F',
+        emissiveIntensity: 0.5,
+        roughness: 0.32,
+        toneMapped: false,
         metalness: 0,
-        clearcoat: 1,
-        clearcoatRoughness: 0.12,
-        sheen: 0.4,
-        sheenColor: new THREE.Color('#ff7fc0'),
+        clearcoat: 0.6,
+        clearcoatRoughness: 0.18,
+        envMapIntensity: 0.7,
       }),
-      white: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08 }),
+      white: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.22, envMapIntensity: 0.9 }),
       guides: new THREE.LineBasicMaterial({ color: '#22B5AF', transparent: true, opacity: 0, depthWrite: false }),
     }),
     [],
@@ -230,8 +233,9 @@ export function Logo3D() {
       dotInner.current.position.y = svg(50, 61).y + (1 - easeOutBack(drop)) * 1.6;
     }
 
-    // اللوجو بيلف لفة خفيفة مع أول scroll في الـ hero
+    // اللوجو بيلف لفة خفيفة مع أول scroll في الـ hero (وبيستخبى وهو برا الكادر)
     if (root.current) {
+      root.current.visible = p < chapters.dive[1] || p > chapters.launch[0] - 0.01;
       const heroTurn = local(p, [0, chapters.anatomy[0] + 0.05]);
       root.current.rotation.y = Math.sin(heroTurn * Math.PI) * 0.18;
     }

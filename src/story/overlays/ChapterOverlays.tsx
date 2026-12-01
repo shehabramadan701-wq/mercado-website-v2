@@ -7,7 +7,7 @@ import { Container } from '@/components/ui/Container';
 import { Icon } from '@/components/ui/Icon';
 import { cn } from '@/lib/utils';
 import { scrollToSection } from '@/lib/scroll';
-import { parseHighlight, storyContent } from '@/story/content';
+import { storyContent } from '@/story/content';
 import { Highlight, MotionNumber, useLocal, useWindow } from '@/story/overlays/shared';
 import { buildRanges, chapters, local, scanRange } from '@/story/timeline';
 
@@ -51,12 +51,8 @@ export function AnatomyOverlay({ progress }: { progress: MotionValue<number> }) 
 
 /* ---------------- الكلام اللي بيظهر كلمة كلمة ---------------- */
 
-const manifestoWords = parseHighlight(storyContent.manifesto).flatMap((part) =>
-  part.text
-    .split(' ')
-    .filter(Boolean)
-    .map((word) => ({ word, highlight: part.highlight })),
-);
+// كل كلمة لوحدها (والكلمة ممكن يكون جواها جزء ملوّن زي و*تفتكرها*)
+const manifestoWords = storyContent.manifesto.split(' ').filter(Boolean);
 const MANIFESTO: [number, number] = [chapters.dive[0] + 0.015, chapters.dive[1] - 0.045];
 
 export function ManifestoOverlay({ progress }: { progress: MotionValue<number> }) {
@@ -66,8 +62,8 @@ export function ManifestoOverlay({ progress }: { progress: MotionValue<number> }
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_50%,rgba(10,10,13,0.75),transparent)]" />
       <Container className="relative">
         <p className="mx-auto max-w-3xl text-center text-[1.6rem] font-extralight leading-[1.6] sm:text-4xl sm:leading-[1.55] lg:text-[2.75rem]">
-          {manifestoWords.map((item, index) => (
-            <Word key={index} progress={progress} index={index} {...item} />
+          {manifestoWords.map((word, index) => (
+            <Word key={index} progress={progress} index={index} word={word} />
           ))}
         </p>
       </Container>
@@ -75,15 +71,14 @@ export function ManifestoOverlay({ progress }: { progress: MotionValue<number> }
   );
 }
 
-function Word({ progress, index, word, highlight }: { progress: MotionValue<number>; index: number; word: string; highlight: boolean }) {
+function Word({ progress, index, word }: { progress: MotionValue<number>; index: number; word: string }) {
   const step = (MANIFESTO[1] - MANIFESTO[0]) / manifestoWords.length;
   const start = MANIFESTO[0] + index * step;
   const opacity = useTransform(progress, [start, start + step * 2.5], [0.12, 1]);
-  const blur = useTransform(progress, [start, start + step * 2.5], ['blur(6px)', 'blur(0px)']);
   return (
     <>
-      <motion.span style={{ opacity, filter: blur }} className={cn('inline-block', highlight && 'font-light text-brand-pink')}>
-        {word}
+      <motion.span style={{ opacity }} className="inline-block">
+        <Highlight text={word} className="font-light" />
       </motion.span>{' '}
     </>
   );

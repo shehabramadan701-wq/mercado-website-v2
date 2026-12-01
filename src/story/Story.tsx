@@ -25,8 +25,8 @@ export function Story() {
   const inView = useInView(sectionRef);
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end end'] });
-  // تنعيم بسيط علشان الكاميرا متتنططش مع عجلة الماوس (الـ scroll نفسه طبيعي)
-  const progress = useSpring(scrollYProgress, { stiffness: 260, damping: 42, mass: 0.4, restDelta: 0.0001 });
+  // تنعيم خفيف علشان الكاميرا متتنططش مع عجلة الماوس (الـ scroll نفسه طبيعي)
+  const progress = useSpring(scrollYProgress, { stiffness: 420, damping: 60, mass: 0.35, restDelta: 0.00005 });
 
   // أنيميشن رسم اللوجو بيبدأ بعد الـ Preloader
   const intro = useMotionValue(0);

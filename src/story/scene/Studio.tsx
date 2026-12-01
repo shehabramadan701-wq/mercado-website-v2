@@ -1,4 +1,4 @@
-import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -7,12 +7,13 @@ import { useStoryValues } from '@/story/scene/context';
 import { KIT_CENTER } from '@/story/scene/PrintKit';
 import { LOGO_CENTER } from '@/story/scene/Logo3D';
 
-/** الاستوديو: أرضية لامعة، إضاءة، شعاع نور من فوق، وجزيئات تيل في الـ dive */
+/** الاستوديو: أرضية غامقة، إضاءة، شعاع نور من فوق، وجزيئات تيل في الـ dive */
 
 export const BACKGROUND = '#0A0A0D';
 
 export function Studio() {
   const { compact } = useStoryValues();
+  // compact = موبايل: جزيئات أقل
   return (
     <>
       <color attach="background" args={[BACKGROUND]} />
@@ -32,7 +33,8 @@ export function Studio() {
         <Lightformer form="ring" intensity={1} position={[0, 2, -8]} scale={4} />
       </Environment>
 
-      <Floor compact={compact} />
+      <Floor />
+      <FloorGlow position={[KIT_CENTER.x, 0.003, KIT_CENTER.z]} size={8} color="#E2268F" range={[chapters.build[0], 1.01]} />
       <Beam position={[LOGO_CENTER.x, 5.6, LOGO_CENTER.z - 0.4]} range={[0, chapters.dive[0] + 0.06]} />
       <Beam position={[KIT_CENTER.x, 5.8, KIT_CENTER.z]} range={[chapters.build[0], 1.01]} />
       <Particles count={compact ? 700 : 1400} />
@@ -55,28 +57,47 @@ function AimedSpot({ position, target, angle, intensity, color = '#ffffff' }: { 
   );
 }
 
-function Floor({ compact }: { compact: boolean }) {
+/** أرضية غامقة فيها لمعة خفيفة من الإضاءة (من غير انعكاس حقيقي — أخف بكتير على الجهاز) */
+function Floor() {
   return (
     <mesh rotation-x={-Math.PI / 2} position={[0, 0, -6]}>
       <planeGeometry args={[60, 60]} />
-      {compact ? (
-        <meshStandardMaterial color="#0E0E12" roughness={0.55} metalness={0.2} />
-      ) : (
-        <MeshReflectorMaterial
-          resolution={512}
-          blur={[260, 80]}
-          mixBlur={0.7}
-          mixStrength={7}
-          mixContrast={1.1}
-          roughness={1}
-          depthScale={1}
-          minDepthThreshold={0.4}
-          maxDepthThreshold={1.2}
-          color="#0E0E12"
-          metalness={0.6}
-          mirror={0}
-        />
-      )}
+      <meshStandardMaterial color="#0D0D11" roughness={0.7} metalness={0.25} envMapIntensity={0.5} />
+    </mesh>
+  );
+}
+
+/** توهّج بينك ناعم على الأرض تحت المطبوعات */
+function FloorGlow({ position, size, color, range }: { position: [number, number, number]; size: number; color: string; range: readonly [number, number] }) {
+  const { progress } = useStoryValues();
+  const material = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext('2d')!;
+    const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, 'rgba(255,255,255,0.55)');
+    gradient.addColorStop(0.45, 'rgba(255,255,255,0.14)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(canvas),
+      color,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0,
+    });
+  }, [color]);
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const value = window01(progress.get(), range, 0.04);
+    material.opacity = value * 0.4;
+    if (mesh.current) mesh.current.visible = value > 0;
+  });
+  return (
+    <mesh ref={mesh} position={position} rotation-x={-Math.PI / 2} material={material}>
+      <planeGeometry args={[size, size]} />
     </mesh>
   );
 }
@@ -113,7 +134,7 @@ function Beam({ position, range }: { position: [number, number, number]; range: 
   const mesh = useRef<THREE.Mesh>(null);
   useFrame(() => {
     const value = window01(progress.get(), range, 0.04);
-    material.uniforms.uOpacity.value = value * 0.16;
+    material.uniforms.uOpacity.value = value * 0.1;
     if (mesh.current) mesh.current.visible = value > 0;
   });
   return (

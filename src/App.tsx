@@ -21,7 +21,6 @@ export default function App() {
       <Footer />
       <WhatsAppButton />
       <ProjectModal />
-      <div className="grain" aria-hidden />
     </>
   );
 }
