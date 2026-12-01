@@ -44,7 +44,7 @@ export function Button({
   disabled,
 }: ButtonProps) {
   const classes = cn(
-    'group relative inline-flex items-center justify-center overflow-hidden rounded-full font-semibold transition-transform duration-300 active:scale-95 disabled:pointer-events-none disabled:opacity-60',
+    'group relative inline-flex items-center justify-center overflow-hidden rounded-full font-medium transition-transform duration-300 active:scale-95 disabled:pointer-events-none disabled:opacity-60',
     variants[variant],
     sizes[size],
     className,

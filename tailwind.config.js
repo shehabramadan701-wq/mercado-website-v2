@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./index.html', './src/**/*.{ts,tsx}', './scripts/**/*.{html,tsx}'],
   theme: {
     extend: {
       // 🎨 الألوان: ink = خلفية الصفحة، paper = لون الكلام — بيتغيروا حسب الشكل (فاتح/غامق/وردي)
@@ -26,8 +26,8 @@ export default {
       },
       // 🔤 الخطوط (متحمّلة من Google Fonts في index.html)
       fontFamily: {
-        sans: ['"Readex Pro"', 'system-ui', 'sans-serif'],
-        display: ['"Readex Pro"', 'system-ui', 'sans-serif'],
+        sans: ['Alexandria', 'system-ui', 'sans-serif'],
+        display: ['Alexandria', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         marquee: {

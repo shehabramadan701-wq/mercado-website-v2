@@ -78,7 +78,7 @@ export function ProjectModal() {
                   <span>{project.year}</span>
                 </motion.div>
 
-                <motion.h3 variants={fadeUp} className="mt-5 text-3xl font-black leading-tight md:text-4xl">
+                <motion.h3 variants={fadeUp} className="mt-5 text-3xl font-extralight leading-tight md:text-4xl">
                   {project.title}
                 </motion.h3>
 
@@ -89,7 +89,7 @@ export function ProjectModal() {
                 <motion.div variants={fadeUp} className="mt-8 grid grid-cols-3 gap-3">
                   {project.results.map((result) => (
                     <div key={result.label} className="rounded-2xl bg-paper/5 p-4">
-                      <p dir="auto" className="text-right font-display text-xl font-black md:text-2xl">
+                      <p dir="auto" className="text-right font-display text-xl font-light md:text-2xl">
                         {result.value}
                       </p>
                       <p className="mt-1 text-xs text-paper/60">{result.label}</p>

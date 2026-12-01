@@ -32,21 +32,16 @@ export function SectionHeading({
   return (
     <div className={cn('max-w-3xl', align === 'center' && 'mx-auto text-center', className)}>
       <Reveal>
-        <span
-          className={cn(
-            'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium',
-            styles.eyebrow,
-          )}
-        >
-          <span className={cn('h-2 w-2 rounded-full', styles.dot)} />
+        <span className={cn('inline-flex items-center gap-2.5 text-xs font-medium sm:text-[13px]', styles.eyebrow)}>
+          <span className={cn('h-px w-7', styles.dot)} />
           {eyebrow}
         </span>
       </Reveal>
 
       <h2
         className={cn(
-          'mt-5 font-bold leading-[1.2]',
-          size === 'lg' ? 'text-4xl sm:text-5xl lg:text-6xl' : 'text-3xl sm:text-4xl lg:text-5xl',
+          'mt-4 font-extralight leading-[1.3]',
+          size === 'lg' ? 'text-[2rem] sm:text-4xl lg:text-[2.9rem]' : 'text-[1.75rem] sm:text-[2.1rem] lg:text-[2.5rem]',
         )}
       >
         <SplitText
@@ -60,7 +55,7 @@ export function SectionHeading({
         <Reveal delay={0.15}>
           <p
             className={cn(
-              'mt-5 text-lg leading-relaxed',
+              'mt-4 text-[15px] font-light leading-relaxed sm:text-base',
               styles.description,
               align === 'center' && 'mx-auto max-w-2xl',
             )}
@@ -75,20 +70,20 @@ export function SectionHeading({
 
 const tones = {
   dark: {
-    eyebrow: 'border-paper/15 text-paper/80',
-    dot: 'bg-brand-pink',
-    highlight: 'text-brand-pink',
-    description: 'text-paper/60',
+    eyebrow: 'text-brand-teal',
+    dot: 'bg-brand-teal',
+    highlight: 'font-light text-brand-pink',
+    description: 'text-paper/55',
   },
   light: {
-    eyebrow: 'border-ink/15 text-ink/70',
-    dot: 'bg-brand-pink',
+    eyebrow: 'text-brand-teal',
+    dot: 'bg-brand-teal',
     highlight: 'text-brand-pink',
     description: 'text-ink/60',
   },
   brand: {
-    eyebrow: 'border-white/25 text-white/85',
-    dot: 'bg-brand-pink-soft',
+    eyebrow: 'text-white/85',
+    dot: 'bg-white/60',
     highlight: 'text-brand-pink-soft',
     description: 'text-white/80',
   },

@@ -21,22 +21,22 @@ export function Contact() {
     <section id="contact" className="relative py-16 md:py-24">
       <Container>
         <div className="relative overflow-hidden rounded-[2rem] border border-paper/10 bg-ink-800 p-6 sm:p-10 md:rounded-[3rem] md:p-14">
-          <div aria-hidden className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-pink/20 blur-[100px]" />
-          <div aria-hidden className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-brand-teal/15 blur-[100px]" />
+          <div aria-hidden className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-pink/10 blur-[110px]" />
+          <div aria-hidden className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-brand-teal/10 blur-[110px]" />
 
           <div className="relative grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <div>
               <Reveal>
-                <span className="inline-flex items-center gap-2 rounded-full border border-paper/15 px-3.5 py-1.5 text-sm font-medium text-paper/80">
-                  <span className="h-2 w-2 rounded-full bg-brand-pink" />
+                <span className="inline-flex items-center gap-2.5 text-xs font-medium text-brand-teal sm:text-[13px]">
+                  <span className="h-px w-7 bg-brand-teal" />
                   تواصل معانا
                 </span>
               </Reveal>
-              <h2 className="mt-6 text-5xl font-black leading-[1.15] md:text-6xl xl:text-7xl">
-                <SplitText text="عندك فكرة؟ يلا نطبعها." highlight="نطبعها." />
+              <h2 className="mt-4 text-[2rem] font-extralight leading-[1.3] sm:text-4xl lg:text-[2.9rem]">
+                <SplitText text="احكيلنا عن مشروعك." highlight="مشروعك." highlightClassName="font-light text-brand-pink" />
               </h2>
               <Reveal delay={0.2}>
-                <p className="mt-6 max-w-md text-lg leading-relaxed text-paper/60">
+                <p className="mt-4 max-w-md text-[15px] font-light leading-relaxed text-paper/55 sm:text-base">
                   احكيلنا عن مشروعك، وهنرجعلك خلال ساعتين بعرض سعر واضح ومن غير أي التزام.
                 </p>
               </Reveal>
@@ -91,7 +91,7 @@ function ContactItem({
       </span>
       <span className="min-w-0">
         <span className="block text-xs text-paper/45">{label}</span>
-        <span dir={ltr ? 'ltr' : undefined} className="block text-sm font-semibold">
+        <span dir={ltr ? 'ltr' : undefined} className="block text-sm font-normal">
           {value}
         </span>
       </span>

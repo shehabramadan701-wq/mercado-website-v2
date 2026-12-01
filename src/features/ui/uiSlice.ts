@@ -1,20 +1,17 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-
-/** أشكال الموقع اللي العميل يقدر يختار منها */
-export type Theme = 'light' | 'dark' | 'blush';
-export const themes: Theme[] = ['light', 'dark', 'blush'];
+import { createSlice } from '@reduxjs/toolkit';
 
 interface UiState {
   /** الـ Preloader خلص؟ (الـ Hero بيستنى ده علشان يبدأ أنيميشن الدخول) */
   introDone: boolean;
+  /** المشهد الـ 3D اترسم؟ (الـ Preloader بيستناه) */
+  sceneReady: boolean;
   menuOpen: boolean;
-  theme: Theme;
 }
 
 const initialState: UiState = {
   introDone: false,
+  sceneReady: false,
   menuOpen: false,
-  theme: 'dark',
 };
 
 const uiSlice = createSlice({
@@ -24,17 +21,17 @@ const uiSlice = createSlice({
     finishIntro: (state) => {
       state.introDone = true;
     },
+    setSceneReady: (state) => {
+      state.sceneReady = true;
+    },
     toggleMenu: (state) => {
       state.menuOpen = !state.menuOpen;
     },
     closeMenu: (state) => {
       state.menuOpen = false;
     },
-    setTheme: (state, action: PayloadAction<Theme>) => {
-      state.theme = action.payload;
-    },
   },
 });
 
-export const { finishIntro, toggleMenu, closeMenu, setTheme } = uiSlice.actions;
+export const { finishIntro, setSceneReady, toggleMenu, closeMenu } = uiSlice.actions;
 export default uiSlice.reducer;

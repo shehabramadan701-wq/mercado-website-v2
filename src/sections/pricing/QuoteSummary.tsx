@@ -40,7 +40,7 @@ export function QuoteSummary({ product, quantity, options, result }: QuoteSummar
         <div className="halftone absolute -left-10 -top-10 h-56 w-56 rounded-full text-white/15" />
 
         <p className="relative text-sm font-semibold text-white/75">السعر التقريبي</p>
-        <p className="relative mt-2 flex items-baseline gap-2 font-display font-black">
+        <p className="relative mt-2 flex items-baseline gap-2 font-display font-extralight">
           <AnimatedNumber value={result.total} className="text-6xl tabular-nums md:text-7xl" />
           <span className="text-xl">ج.م</span>
         </p>

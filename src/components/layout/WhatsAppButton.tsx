@@ -3,12 +3,16 @@ import { MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { site } from '@/config/site';
 
-/** زرار واتساب عايم — بيظهر بعد ما تعدّي الـ Hero */
+/** زرار واتساب عايم — بيظهر بعد ما تخلص القصة الـ 3D (علشان ميغطيش على الكلام) */
 export function WhatsAppButton() {
   const { scrollY } = useScroll();
   const [visible, setVisible] = useState(false);
 
-  useMotionValueEvent(scrollY, 'change', (value) => setVisible(value > 700));
+  useMotionValueEvent(scrollY, 'change', (value) => {
+    const story = document.getElementById('top');
+    const storyEnd = story ? story.offsetHeight - window.innerHeight * 0.6 : 700;
+    setVisible(value > storyEnd);
+  });
 
   const message = encodeURIComponent(`أهلاً ${site.name}، محتاج عرض سعر 👋`);
 

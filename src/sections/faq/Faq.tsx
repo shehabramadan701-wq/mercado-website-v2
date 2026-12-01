@@ -19,10 +19,10 @@ export function Faq() {
     <section id="faq" className="py-24 md:py-32">
       <Container className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
         <div className="h-fit lg:sticky lg:top-28">
-          <SectionHeading eyebrow="أسئلة بتتكرر" title="عندك سؤال؟ أكيد إجابته هنا" highlight="إجابته" />
+          <SectionHeading eyebrow="أسئلة بتتكرر" title="عندك سؤال؟ أكيد إجابته هنا." highlight="إجابته" />
           <Reveal delay={0.2}>
             <div className="mt-10 rounded-3xl border border-paper/10 bg-ink-800/70 p-6">
-              <p className="font-bold">لسه محتار؟</p>
+              <p className="font-normal">لسه محتار؟</p>
               <p className="mt-1 text-sm text-paper/55">كلّمنا واتساب وهنرد عليك في دقايق.</p>
               <Button
                 size="sm"
@@ -52,7 +52,7 @@ export function Faq() {
                       >
                         <span
                           className={cn(
-                            'text-lg font-bold transition-colors duration-300 md:text-xl',
+                            'text-base font-light transition-colors duration-300 sm:text-lg md:text-xl',
                             open ? 'text-brand-pink' : 'text-paper',
                           )}
                         >

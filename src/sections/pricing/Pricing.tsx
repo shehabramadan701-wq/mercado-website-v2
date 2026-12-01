@@ -80,7 +80,7 @@ export function Pricing() {
                         </motion.span>
                       )}
                       <Icon name={item.icon} size={24} className={active ? 'text-brand-pink' : 'text-paper/70'} />
-                      <p className="mt-3 text-sm font-bold">{item.name}</p>
+                      <p className="mt-3 text-sm font-normal">{item.name}</p>
                       <p className="mt-1 text-xs text-paper/50">
                         من {formatPrice(item.unitPrice)} / {item.unit}
                       </p>
@@ -92,7 +92,7 @@ export function Pricing() {
               {/* 2. الكمية */}
               <div className="mt-10 flex items-end justify-between gap-4">
                 <StepLabel number="02" title="الكمية" />
-                <p className="font-display text-3xl font-black">
+                <p className="font-display text-3xl font-extralight">
                   <span dir="ltr">{formatNumber(quote.quantity)}</span>{' '}
                   <span className="text-base font-medium text-paper/50">{product.unit}</span>
                 </p>
@@ -156,7 +156,7 @@ export function Pricing() {
                           />
                         </span>
                       </div>
-                      <p className="mt-3 text-sm font-bold">{option.label}</p>
+                      <p className="mt-3 text-sm font-normal">{option.label}</p>
                       <p className="mt-1 text-xs text-paper/50">{option.description}</p>
                       <p className="mt-2 text-xs font-semibold text-paper/80">
                         <span dir="ltr">+{option.type === 'percent' ? `${option.value}%` : formatNumber(option.value)}</span>
@@ -178,7 +178,7 @@ export function Pricing() {
 
 function StepLabel({ number, title, className }: { number: string; title: string; className?: string }) {
   return (
-    <p className={cn('flex items-center gap-3 text-lg font-bold', className)}>
+    <p className={cn('flex items-center gap-3 text-lg font-light', className)}>
       <span dir="ltr" className="font-display text-sm text-brand-pink">
         {number}
       </span>

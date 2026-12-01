@@ -2,39 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 🎨 الأشكال التلاتة — كل لون مكتوب R G B علشان الشفافية تشتغل (bg-ink/80) */
-:root,
-[data-theme='light'] {
-  --ink: 244 244 246; /* خلفية الصفحة */
-  --ink-800: 255 255 255; /* الكروت */
-  --ink-700: 234 235 239; /* كروت أغمق شوية */
-  --ink-600: 214 216 222; /* خطوط وفواصل */
-  --paper: 27 28 33; /* الكلام */
-  --paper-200: 55 57 64;
-  color-scheme: light;
-}
-[data-theme='dark'] {
-  --ink: 14 15 18;
-  --ink-800: 22 23 28;
-  --ink-700: 32 34 40;
-  --ink-600: 48 50 58;
-  --paper: 242 242 244;
+/* 🎨 ألوان الموقع — كل لون مكتوب R G B علشان الشفافية تشتغل (bg-ink/80) */
+:root {
+  --ink: 10 10 13; /* الخلفية */
+  --ink-800: 19 19 24; /* الكروت */
+  --ink-700: 29 30 36;
+  --ink-600: 44 45 53; /* الخطوط والفواصل */
+  --paper: 242 242 244; /* الكلام */
   --paper-200: 227 228 232;
   color-scheme: dark;
-}
-[data-theme='blush'] {
-  --ink: 250 234 243;
-  --ink-800: 255 248 252;
-  --ink-700: 244 218 233;
-  --ink-600: 233 196 217;
-  --paper: 46 26 38;
-  --paper-200: 74 52 64;
-  color-scheme: light;
 }
 
 @layer base {
   html {
-    transition: background-color 0.5s ease, color 0.5s ease;
     @apply bg-ink text-paper antialiased;
     -webkit-tap-highlight-color: transparent;
   }
